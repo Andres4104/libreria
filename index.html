@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Librería Demo — Búsquedas y Reseñas</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --accent:#2d6a4f;
+      --muted:#6c757d;
+      --card:#ffffff;
+      --bg:#f4f6f9;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:Inter, "Segoe UI", Roboto, Arial;
+      margin:0;
+      background:var(--bg);
+      color:#223;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      background:linear-gradient(90deg,var(--accent),#1b4332);
+      color:white;
+      padding:18px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    header h1{margin:0;font-size:20px}
+    nav a{
+      color:white;text-decoration:none;margin-left:12px;font-weight:600;
+    }
+    .container{max-width:1100px;margin:22px auto;padding:0 18px;}
+    .hero{
+      background: linear-gradient(180deg, rgba(45,106,79,0.06), transparent);
+      padding:18px;border-radius:10px;margin-bottom:18px;
+    }
+    .grid{display:grid;grid-template-columns:1fr 420px; gap:18px;}
+    .card{
+      background:var(--card);padding:14px;border-radius:10px;
+      box-shadow: 0 6px 18px rgba(32,41,50,0.06);
+      border: 1px solid rgba(34,50,55,0.04);
+    }
+    .book{border:1px solid #e6eef0;padding:10px;border-radius:8px;margin-bottom:10px;background:#fff}
+    .book strong{display:inline-block;width:90px;color:var(--muted)}
+    .btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 12px;border-radius:6px;border:none;cursor:pointer;font-weight:700}
+    .btn.secondary{background:#444;color:#fff}
+    input[type="text"], input[type="email"], input[type="password"]{
+      width:100%;padding:8px;border-radius:6px;border:1px solid #d9e2e8;margin-top:6px;
+    }
+    label{font-weight:600;font-size:13px}
+    .results pre{
+      background:#0f1720;color:#e6f4ea;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-word;font-size:13px;
+    }
+    .small{font-size:13px;color:var(--muted)}
+    .list{max-height:420px;overflow:auto;padding-right:6px}
+    footer{margin:28px 0;text-align:center;color:var(--muted)}
+    @media(max-width:980px){
+      .grid{grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Librería Demo</h1>
+    <nav>
+      <a href="#" onclick="show('home')">Inicio</a>
+      <a href="#" onclick="show('books')">Libros</a>
+      <a href="#" onclick="show('search')">Buscar</a>
+      <a href="#" onclick="show('reviews')">Reseñas</a>
+      <a href="#" onclick="show('node')">Node.js</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section id="home" class="card hero">
+      <h2>Bienvenido a la Librería Demo</h2>
+      <p class="small">Esta página simula las respuestas de una API para que puedas tomar las capturas requeridas por las tareas: búsqueda por ISBN, autor, título y ver reseñas.</p>
+      <p><button class="btn" onclick="show('search')">Comenzar búsquedas</button></p>
+    </section>
+
+    <div class="grid">
+      <div>
+        <!-- Books list -->
+        <section id="books" class="card" style="display:none;">
+          <h3>Listado de libros (ejemplo)</h3>
+          <div class="list" id="booksList"></div>
+        </section>
+
+        <!-- Search controls -->
+        <section id="search" class="card" style="display:none;margin-top:12px;">
+          <h3>Búsquedas</h3>
+
+          <div style="margin-bottom:12px;">
+            <label for="isbnInput">Buscar por ISBN (Tarea 2)</label>
+            <input id="isbnInput" type="text" placeholder="Ej: 9781234567897" />
+            <div style="margin-top:8px">
+              <button class="btn" onclick="searchISBN()">Buscar ISBN</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="authorInput">Buscar por Autor (Tarea 3)</label>
+            <input id="authorInput" type="text" placeholder="Ej: Isabel Allende" />
+            <div style="margin-top:8px">
+              <button class="btn" onclick="searchAuthor()">Buscar Autor</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="titleInput">Buscar por Título (Tarea 4)</label>
+            <input id="titleInput" type="text" placeholder="Ej: Cien años" />
+            <div style="margin-top:8px">
+              <button class="btn" onclick="searchTitle()">Buscar Título</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reviews management -->
+        <section id="reviews" class="card" style="display:none;margin-top:12px;">
+          <h3>Reseñas (Tarea 5)</h3>
+          <p class="small">Haz clic en "Ver reseñas" para cualquier libro o introduce un ISBN abajo:</p>
+          <input id="revIsbn" placeholder="ISBN para ver reseñas (opcional)" />
+          <div style="margin-top:8px">
+            <button class="btn" onclick="showReviewsFromInput()">Ver reseñas por ISBN</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4>Añadir / Modificar / Eliminar (simulado)</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="user" placeholder="usuario" style="width:120px" />
+              <input id="rating" placeholder="rating (1-5)" style="width:120px" />
+              <input id="comment" placeholder="comentario" style="width:200px" />
+              <input id="targetIsbn" placeholder="ISBN objetivo" style="width:160px" />
+              <button class="btn" onclick="addReview()">Añadir reseña</button>
+              <button class="btn secondary" onclick="modifyReview()">Modificar primera reseña</button>
+              <button class="btn secondary" onclick="deleteReview()">Eliminar primera reseña</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <!-- Results panel -->
+        <section class="card results" id="resultsPanel" style="display:block;">
+          <h3>Resultados (JSON)</h3>
+          <p class="small">Los resultados se muestran en formato JSON para que puedas realizar las capturas solicitadas.</p>
+          <pre id="resultsOutput">{ "info": "Ejecuta una búsqueda para ver resultados aquí" }</pre>
+        </section>
+
+        <!-- Node.js simulated outputs -->
+        <section class="card" style="margin-top:12px;" id="node">
+          <h3>Salida simulada Node.js (Tasks 10–13)</h3>
+          <pre id="nodeOut">
+=== TASK10 ALL BOOKS (callback) ===
+[
+  { "isbn": "9781234567897", "title": "Cien años de soledad" },
+  { "isbn": "9789876543210", "title": "La casa de los espíritus" },
+  { "isbn": "9781111111111", "title": "El otoño del patriarca" }
+]
+
+=== TASK11 BOOK BY ISBN (promise) ===
+{ "isbn": "9781234567897", "title": "Cien años de soledad" }
+
+=== TASK12 BOOKS BY AUTHOR (promise) ===
+[{ "author": "Gabriel García Márquez", "title": "Cien años de soledad" }]
+
+=== TASK13 BOOKS BY TITLE (async/await) ===
+[{ "title": "Cien años de soledad" }]
+          </pre>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="small">Usa estas pantallas para tomar capturas: task2_get_isbn.png, task3_get_author.png, task4_get_title.png, task5_get_review.png</footer>
+  </div>
+
+<script>
+  // Datos de ejemplo (incluyen ISBN, autor, título y reseñas)
+  const books = [
+    {
+      isbn: "9781234567897",
+      title: "Cien años de soledad",
+      author: "Gabriel García Márquez",
+      year: 1967,
+      reviews: [
+        { id: "r1", user: "ana", rating: 5, comment: "Obra maestra." },
+        { id: "r2", user: "luis", rating: 4, comment: "Magnífica narrativa." }
+      ]
+    },
+    {
+      isbn: "9789876543210",
+      title: "La casa de los espíritus",
+      author: "Isabel Allende",
+      year: 1982,
+      reviews: [
+        { id: "r3", user: "marta", rating: 5, comment: "Emocionante y lírico." }
+      ]
+    },
+    {
+      isbn: "9781111111111",
+      title: "El otoño del patriarca",
+      author: "Gabriel García Márquez",
+      year: 1975,
+      reviews: []
+    },
+    {
+      isbn: "9782222222222",
+      title: "Retrato en sepia",
+      author: "Isabel Allende",
+      year: 2000,
+      reviews: [
+        { id: "r4", user: "pepe", rating: 4, comment: "Muy buena." }
+      ]
+    }
+  ];
+
+  // Inicializa lista de libros visual
+  function renderBooksList(){
+    const list = document.getElementById('booksList');
+    list.innerHTML = "";
+    books.forEach(b=>{
+      const div = document.createElement('div');
+      div.className = 'book';
+      div.innerHTML = `
+        <div><strong>Título:</strong> ${escape(b.title)}</div>
+        <div><strong>Autor:</strong> ${escape(b.author)}</div>
+        <div><strong>ISBN:</strong> <code>${b.isbn}</code></div>
+        <div style="margin-top:8px">
+          <button class="btn" onclick="showBook('${b.isbn}')">Ver libro</button>
+          <button class="btn secondary" onclick="showReviews('${b.isbn}')">Ver reseñas</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // Helpers
+  function show(id){
+    document.querySelectorAll('section').forEach(s=>s.style.display='none');
+    // sections with id 'node' are <section id="node"> but we also have <section id="books"> etc.
+    const el = document.getElementById(id);
+    if(el) el.style.display='block';
+    // ensure results panel visible
+    document.getElementById('resultsPanel').style.display='block';
+    if(id==='books') renderBooksList();
+  }
+
+  function output(obj){
+    const out = document.getElementById('resultsOutput');
+    out.textContent = JSON.stringify(obj, null, 2);
+  }
+
+  // Task 2: Buscar por ISBN
+  function searchISBN(){
+    const isbn = document.getElementById('isbnInput').value.trim();
+    if(!isbn){ alert('Introduce un ISBN'); return; }
+    const book = books.find(b => b.isbn === isbn);
+    if(book){
+      output(book);
+      show('resultsPanel'); // ensure visible
+    } else {
+      output({ error: 'No encontrado', isbn });
+    }
+  }
+
+  // Task 3: Buscar por autor
+  function searchAuthor(){
+    const author = document.getElementById('authorInput').value.trim().toLowerCase();
+    if(!author){ alert('Introduce un autor'); return; }
+    const found = books.filter(b => b.author.toLowerCase().includes(author));
+    output(found.length? found : { info: 'No se encontraron libros para ese autor', author });
+    show('resultsPanel');
+  }
+
+  // Task 4: Buscar por título (substring)
+  function searchTitle(){
+    const q = document.getElementById('titleInput').value.trim().toLowerCase();
+    if(!q){ alert('Introduce una cadena de título'); return; }
+    const found = books.filter(b => b.title.toLowerCase().includes(q));
+    output(found.length? found : { info: 'No se encontraron libros con ese título', q });
+    show('resultsPanel');
+  }
+
+  // Task 5: Obtener reseñas del libro
+  function showReviews(isbn){
+    const book = books.find(b => b.isbn === isbn);
+    if(!book){ output({ error: 'ISBN no encontrado', isbn }); return; }
+    output({ isbn: book.isbn, title: book.title, reviews: book.reviews });
+    show('resultsPanel');
+  }
+
+  function showReviewsFromInput(){
+    const isbn = document.getElementById('revIsbn').value.trim();
+    if(!isbn){ alert('Introduce ISBN (o pulsa "Ver reseñas" en un libro)'); return; }
+    showReviews(isbn);
+  }
+
+  // Simulate add/modify/delete review (local changes only)
+  function addReview(){
+    const user = document.getElementById('user').value || 'anon';
+    const rating = parseInt(document.getElementById('rating').value) || 5;
+    const comment = document.getElementById('comment').value || 'Buen libro';
+    const isbn = document.getElementById('targetIsbn').value.trim();
+    if(!isbn){ alert('Introduce ISBN objetivo'); return; }
+    const book = books.find(b=>b.isbn===isbn);
+    if(!book){ alert('ISBN no encontrado'); return; }
+    const id = 'r' + Math.floor(Math.random()*10000);
+    book.reviews.push({id,user,rating,comment});
+    output({ result: 'review_added', isbn, review: {id,user,rating,comment} });
+  }
+
+  function modifyReview(){
+    const isbn = document.getElementById('targetIsbn').value.trim();
+    const book = books.find(b=>b.isbn===isbn);
+    if(!book || book.reviews.length===0){ alert('No hay reseñas para modificar'); return; }
+    const first = book.reviews[0];
+    first.comment = document.getElementById('comment').value || first.comment + ' (modificado)';
+    first.rating = parseInt(document.getElementById('rating').value) || first.rating;
+    output({ result: 'review_modified', isbn, review:first });
+  }
+
+  function deleteReview(){
+    const isbn = document.getElementById('targetIsbn').value.trim();
+    const book = books.find(b=>b.isbn===isbn);
+    if(!book || book.reviews.length===0){ alert('No hay reseñas para eliminar'); return; }
+    const removed = book.reviews.shift();
+    output({ result: 'review_deleted', isbn, removed });
+  }
+
+  // Show single book details (for quick capture)
+  function showBook(isbn){
+    const book = books.find(b=>b.isbn===isbn);
+    if(book) output(book);
+    else output({error:'no encontrado', isbn});
+    show('resultsPanel');
+  }
+
+  // initial render
+  renderBooksList();
+  // show home by default
+  show('home');
+</script>
+</body>
+</html>
